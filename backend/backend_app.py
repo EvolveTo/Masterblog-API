@@ -1,4 +1,4 @@
-from flask import Flask, jsonify
+from flask import Flask, jsonify, request
 from flask_cors import CORS
 
 app = Flask(__name__)
@@ -9,10 +9,42 @@ POSTS = [
     {"id": 2, "title": "Second post", "content": "This is the second post."},
 ]
 
+def validate_post(post):
+    """return a list of errors, validate if post exists, and is not empty."""
+    errors = []
+    if "title" not in post or not post["title"]:
+        errors.append("title is required")
+    if "content" not in post or not post["content"]:
+        errors.append("content is required")
+    return errors
+
 
 @app.route('/api/posts', methods=['GET'])
 def get_posts():
     return jsonify(POSTS)
+
+
+@app.route('/api/posts', methods=['POST'])
+def add_post():
+    """add a new post to the database"""
+    new_post = request.get_json()
+    errors = validate_post(new_post)
+    if errors:
+        return jsonify({"error": f'Invalid post data, {errors}'}), 400
+
+
+    new_id = max(p["id"] for p in POSTS) + 1 if POSTS else 1
+    new_post['id'] = new_id
+    POSTS.append(new_post)
+    return jsonify(new_post), 201
+
+
+
+
+
+
+
+
 
 
 if __name__ == '__main__':
