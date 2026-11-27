@@ -5,10 +5,24 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)  # This will enable CORS for all routes
 
-
+"""
 POSTS = [
     {"id": 1, "title": "First post", "content": "This is the first post."},
     {"id": 2, "title": "Second post", "content": "This is the second post."},
+]
+"""
+
+POSTS = [
+    {"id": 1, "title": "First post", "content": "This is the first post. Nothing to see here yet."},
+    {"id": 2, "title": "Second post", "content": "This is the second post. Still warming up the keyboard."},
+    {"id": 3, "title": "Why do programmers prefer dark mode?", "content": "Because light attracts bugs."},
+    {"id": 4, "title": "404: Motivation Not Found", "content": "I tried to write a productive post today, but my brain returned a 404 error."},
+    {"id": 5, "title": "Coffee.exe has stopped working", "content": "Please insert another espresso shot to reboot the developer."},
+    {"id": 6, "title": "It works on my machine", "content": "Famous last words spoken right before deploying to production on a Friday afternoon."},
+    {"id": 7, "title": "Git commit -m 'fix'", "content": "Nobody knows what I actually changed, including me five minutes later."},
+    {"id": 8, "title": "CSS is awesome", "content": "I spent three hours centering a div and now I need a vacation."},
+    {"id": 9, "title": "Infinite Loop", "content": "See post #9 for further details on how to escape an infinite loop."},
+    {"id": 10, "title": "Final post (for now)", "content": "Reached double digits! Time to celebrate with snacks."},
 ]
 
 
@@ -32,6 +46,7 @@ def find_post_by_id(post_id):
 
 @app.route('/api/posts', methods=['GET'])
 def get_posts():
+    """return a list of all posts"""
     return jsonify(POSTS)
 
 
@@ -50,11 +65,32 @@ def add_post():
 
 @app.route("/api/posts/<int:post_id>", methods=['DELETE'])
 def delete_post(post_id):
+    """delete a post from the database"""
     post = find_post_by_id(post_id)
     if post is None:
         return jsonify({"error": f'post id: "{post_id}" not found'}), 404
     POSTS.remove(post)
-    return jsonify({"message": f'Post with id {post_id} has been deleted successfully.'}), 200
+    return jsonify({"message":
+        f'Post with id {post_id} has been deleted successfully.'}), 200
+
+
+@app.route("/api/posts/<int:post_id>", methods=["PUT"])
+def update_post(post_id):
+    """Update a post from the database"""
+    post = find_post_by_id(post_id)
+    if post is None:
+        return jsonify({"error": f'post id: "{post_id}" not found'}), 404
+    data = request.get_json()
+
+    if "title" in data:
+        if data["title"]:
+            post["title"] = data["title"]
+
+    if "content" in data:
+        if data["content"]:
+            post["content"] = data["content"]
+
+    return jsonify(post), 200
 
 
 if __name__ == '__main__':
