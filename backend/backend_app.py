@@ -93,5 +93,22 @@ def update_post(post_id):
     return jsonify(post), 200
 
 
+@app.route('/api/posts/search', methods=['GET'])
+def filter_post():
+    """return a filtered list of all posts"""
+    title = request.args.get('title', '').strip().lower()
+    content = request.args.get('content', '').strip().lower()
+
+    if not title and not content:
+        return jsonify(POSTS), 200
+
+    filtered_posts = [
+        post for post in POSTS
+        if (title and title in post.get('title', '').lower())
+           or (content and content in post.get('content', '').lower())
+    ]
+    return jsonify(filtered_posts), 200
+
+
 if __name__ == '__main__':
     app.run(host="0.0.0.0", port=5002, debug=True)
