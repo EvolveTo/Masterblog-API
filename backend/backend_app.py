@@ -1,16 +1,11 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+import random
 
 
 app = Flask(__name__)
 CORS(app)  # This will enable CORS for all routes
 
-"""
-POSTS = [
-    {"id": 1, "title": "First post", "content": "This is the first post."},
-    {"id": 2, "title": "Second post", "content": "This is the second post."},
-]
-"""
 
 POSTS = [
     {"id": 1, "title": "First post", "content": "This is the first post. Nothing to see here yet."},
@@ -46,8 +41,28 @@ def find_post_by_id(post_id):
 
 @app.route('/api/posts', methods=['GET'])
 def get_posts():
-    """return a list of all posts"""
-    return jsonify(POSTS)
+    """return a list of all posts, can be sorted"""
+    posts = POSTS.copy()
+    sort_keys = ["id", "title", "content"]
+    direction_keys = ["asc", "desc", "random"]
+    sort = request.args.get('sort', '').lower()
+    direction = request.args.get('direction', '').lower()
+
+    if sort or direction:
+        if (sort in sort_keys) and (direction in direction_keys):
+            if direction == direction_keys[0]:
+                posts.sort(key=lambda x: x.get(sort, ''), reverse=False)
+            elif direction == direction_keys[1]:
+                posts.sort(key=lambda x: x.get(sort, ''), reverse=True)
+            elif direction == direction_keys[2]:
+                posts = random.sample(POSTS, k=len(POSTS))
+
+        else:
+            return jsonify({"error": "Invalid sorting Key",
+                "details": f'Accept only sort:{sort_keys} and '
+                           f'direction:{direction_keys}'}), 400
+
+    return jsonify(posts)
 
 
 @app.route('/api/posts', methods=['POST'])
@@ -96,8 +111,8 @@ def update_post(post_id):
 @app.route('/api/posts/search', methods=['GET'])
 def filter_post():
     """return a filtered list of all posts"""
-    title = request.args.get('title', '').strip().lower()
-    content = request.args.get('content', '').strip().lower()
+    title = request.args.get('title', '').lower()
+    content = request.args.get('content', '').lower()
 
     if not title and not content:
         return jsonify(POSTS), 200
